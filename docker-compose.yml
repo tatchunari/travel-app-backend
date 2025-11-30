@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # -----------------------------------------------------------
+  # 1. Backend Service (Your Spring Boot Application)
+  # -----------------------------------------------------------
+  backend:
+    container_name: travel_backend
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    # FIX: Map container port 8080 to host port 8081 (to avoid host conflict)
+    ports:
+      - "8081:8080"
+
+    depends_on:
+      - db
+
+    environment:
+      # CRITICAL: This URL remains 'db:5432' because the backend uses the internal Docker network.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/neondb
+      SPRING_DATASOURCE_USERNAME: neondb_owner   # Your actual username
+      SPRING_DATASOURCE_PASSWORD: npg_xm5G4IVEKfgN # Your actual password
+
+    restart: always
+
+  # -----------------------------------------------------------
+  # 2. Database Service (PostgreSQL)
+  # -----------------------------------------------------------
+  db:
+    container_name: travel_db_container
+    image: postgres:16-alpine
+
+    environment:
+      POSTGRES_USER: neondb_owner     # Your actual username
+      POSTGRES_PASSWORD: npg_xm5G4IVEKfgN # Your actual password
+      POSTGRES_DB: neondb         # Your actual database name
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    # Map internal container port 5432 to host port 5433 (already fixed)
+    ports:
+      - "5433:5432"
+
+    restart: always
+
+# Define the named volume for data persistence
+volumes:
+  postgres_data:
